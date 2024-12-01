@@ -64,10 +64,7 @@ class GAP1d(nn.Module):
 class OmniScaleCNN(nn.Module):
     def __init__(self, c_in, seq_len, layers=[8 * 128, 5 * 128 * 256+ 2 * 256 * 128 ], few_shot=False,args=None):
         super(OmniScaleCNN, self).__init__()
-        #
-        # args.log_.log('Mddel c_in {} c_out {} seq_len {}'.format(c_in, c_out, seq_len))
-        # print(seq_len)
-        # time.sleep(500)
+
         receptive_field_shape = seq_len//4
 
         layer_parameter_list = generate_layer_parameter_list(1,receptive_field_shape, layers, in_channel=c_in)
@@ -118,8 +115,7 @@ def get_Prime_number_in_a_range(start, end):
 
 
 def get_out_channel_number(paramenter_layer, in_channel, prime_list):
-    # print(in_channel,prime_list)
-    # time.sleep(500)
+
     out_channel_expect = max(1, int(paramenter_layer / (in_channel * sum(prime_list))))
     return out_channel_expect
 
@@ -139,7 +135,7 @@ def generate_layer_parameter_list(start, end, layers, in_channel=1):
         in_channel = len(prime_list) * out_channel
 
         layer_parameter_list.append(tuples_in_layer)
-    # time.sleep(6500)
+
     tuples_in_layer_last = []
     first_out_channel = len(prime_list) * get_out_channel_number(layers[0], 1, prime_list)
     tuples_in_layer_last.append((in_channel, first_out_channel, 1))

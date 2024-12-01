@@ -1,14 +1,11 @@
-import time
 
-import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.init as init
 import torch.nn.functional as f
-# from .softdtw_cuda import SoftDTW
 
 class FCN(nn.Module):
-    def __init__(self, num_classes, num_segments, input_size, hidden_sizes=[128, 256, 128], kernel_sizes=[9, 5, 3], cost_type='cosine', pooling_op='avg', gamma=1.0):
+    def __init__(self, num_classes, num_segments, input_size, hidden_sizes=[128, 256, 128], kernel_sizes=[9, 5, 3], pooling_op='max'):
         super(FCN, self).__init__()
 
         self.num_classes = num_classes
@@ -51,7 +48,23 @@ class FCN(nn.Module):
                 init.xavier_normal_(m.weight.data)
                 if m.bias is not None:
                     init.normal_(m.bias.data)
+    def compute_gradcam(self, x, labels):
 
+        def hook_func(grad):
+            self.h_grad = grad
+        h, logits = self.forward(x)
+        h.register_hook(hook_func)
+        self.zero_grad()
+        scores = torch.gather(logits, 1, labels.unsqueeze(dim=1))
+        scores.mean().backward()
+        gradcam = (h * self.h_grad).sum(dim=1, keepdim=True)
+        # min-max normalization
+        gradcam_min = torch.min(gradcam, dim=2, keepdim=True)[0]
+        gradcam_max = torch.max(gradcam, dim=2, keepdim=True)[0]
+        gradcam = (gradcam - gradcam_min) / (gradcam_max - gradcam_min)
+
+
+        return gradcam
     
     def get_htensor(self, x):
         h = x
@@ -73,7 +86,6 @@ class FCN(nn.Module):
         elif op == 'max':
             return torch.max(h, dim=2)[0]
 
-    # static temporal pooling
     def stpool(self, h, op):
         segment_sizes = [int(h.shape[2]/self.num_segments)] * self.num_segments
         segment_sizes[-1] += h.shape[2] - sum(segment_sizes)
@@ -125,23 +137,7 @@ class ResidualBlock(nn.Module):
         self.norm2 = nn.BatchNorm1d(num_features=output_size)
         self.norm3 = nn.BatchNorm1d(num_features=output_size)
         self.norm_skip = nn.BatchNorm1d(num_features=output_size)
-    def compute_gradcam(self, x, labels):
 
-        def hook_func(grad):
-            self.h_grad = grad
-        h, logits = self.forward(x)
-        h.register_hook(hook_func)
-        self.zero_grad()
-        scores = torch.gather(logits, 1, labels.unsqueeze(dim=1))
-        scores.mean().backward()
-        gradcam = (h * self.h_grad).sum(dim=1, keepdim=True)
-        # min-max normalization
-        gradcam_min = torch.min(gradcam, dim=2, keepdim=True)[0]
-        gradcam_max = torch.max(gradcam, dim=2, keepdim=True)[0]
-        gradcam = (gradcam - gradcam_min) / (gradcam_max - gradcam_min)
-
-
-        return gradcam
     def forward(self, x):
         
         h = x
@@ -202,14 +198,13 @@ class ResNet(nn.Module):
                 if m.bias is not None:
                     init.normal_(m.bias.data)
 
-    
+
     def get_htensor(self, x):
         h = self.resblock1(x)
         h = self.resblock2(h)
         h = self.resblock3(h)
         return h
-    
-    # global temporal pooling
+
     def gtpool(self, h, op):
         if op == 'avg':
             return torch.mean(h, dim=2)
@@ -217,8 +212,6 @@ class ResNet(nn.Module):
             return torch.sum(h, dim=2)
         elif op == 'max':
             return torch.max(h, dim=2)[0]
-
-    # static temporal pooling
     def stpool(self, h, op):
         segment_sizes = [int(h.shape[2]/self.num_segments)] * self.num_segments
         segment_sizes[-1] += h.shape[2] - sum(segment_sizes)

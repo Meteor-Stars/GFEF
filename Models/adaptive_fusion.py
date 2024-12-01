@@ -38,7 +38,6 @@ class Attention(nn.Module):
         # value = self.V(z)
         value = z  # B, 1/C, D
 
-        # permute是为了让value与列相乘，列和为1, here, out can be the OUTPUT.
         out = torch.matmul(value, attention.permute(0, 2, 1))  # B, 1/C, D
 
         # op use W or not
