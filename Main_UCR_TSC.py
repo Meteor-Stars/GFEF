@@ -69,42 +69,42 @@ def _jensen_shannon_reg(logit1, logit2, T=1.):
     jsd += F.kl_div(logsoftmax, prob2, reduction='batchmean')
     return jsd * 0.5
 
-def valid_epoch(model, valid_loader_all, criterion, device,args=None,epoch=None,metric_dict=None,metric_dict_val_loss=None,metric_dict_all=None):
+def valid_epoch(model, test_loader, criterion, device,args=None,epoch=None,metric_dict=None):
     model.eval()
     args.tag = 'test'
     acc_temp_all=[]
-    for i,valid_loader in valid_loader_all.items():
 
-        losses = []
-        labels = []
-        outs = []
 
-        for idx, (global_features_expertise, original_time_series, global_profile_feature_image, label) in enumerate(valid_loader):
-            global_features_expertise, original_time_series, global_profile_feature_image, label = global_features_expertise.to(device).float(), original_time_series.to(device).float(), global_profile_feature_image.to(device).float(), label.to(device).float()
-            # The UCR dataset does not have business experts providing expert experience global features,
-            # hence we do not use expert features.
-            global_features_expertise = None
-            label = torch.squeeze(label.long())
-            x = (original_time_series, global_features_expertise, global_profile_feature_image)
+    losses = []
+    labels = []
+    outs = []
 
-            out, _ = model(x)
-            loss = criterion(out, label)
-            losses.append(loss.item())
-            labels += list(label.cpu().numpy())
+    for idx, (global_features_expertise, original_time_series, global_profile_feature_image, label) in enumerate(test_loader):
+        global_features_expertise, original_time_series, global_profile_feature_image, label = global_features_expertise.to(device).float(), original_time_series.to(device).float(), global_profile_feature_image.to(device).float(), label.to(device).float()
+        # The UCR dataset does not have business experts providing expert experience global features,
+        # hence we do not use expert features.
+        global_features_expertise = None
+        label = torch.squeeze(label.long())
+        x = (original_time_series, global_features_expertise, global_profile_feature_image)
 
-            out = out.detach().cpu().numpy()
-            out = np.argmax(out, axis=1)
-            outs = np.concatenate((outs, out), axis=0)
+        out, _ = model(x)
+        loss = criterion(out, label)
+        losses.append(loss.item())
+        labels += list(label.cpu().numpy())
 
-        metric_dict_ep = eval_cus(labels, outs)
-        acc_temp_all.append(metric_dict_ep['accuracy'])
+        out = out.detach().cpu().numpy()
+        out = np.argmax(out, axis=1)
+        outs = np.concatenate((outs, out), axis=0)
 
-        metric_dict_all[i][epoch]=metric_dict_ep
+    metric_dict_ep = eval_cus(labels, outs)
+    acc_temp_all.append(metric_dict_ep['accuracy'])
 
-        if args.record:
-            json_record_metric = json.dumps(metric_dict_all, indent=4)
-            with open(args.save_path + '/metric_dict_'+args.train_sheet+args.save_metric_name + '.json', 'w') as json_file:
-                json_file.write(json_record_metric)
+    metric_dict[epoch]=metric_dict_ep
+
+    if args.record:
+        json_record_metric = json.dumps(metric_dict, indent=4)
+        with open(args.save_path + '/metric_dict_'+args.train_sheet+args.save_metric_name + '.json', 'w') as json_file:
+            json_file.write(json_record_metric)
 
     accuracy=np.mean(acc_temp_all)
 
@@ -114,7 +114,7 @@ def valid_epoch(model, valid_loader_all, criterion, device,args=None,epoch=None,
     return accuracy, np.mean(losses)
 
 
-def train_epoch(model, train_loader, optimizer, criterion, device,scheduler,Label_model=None):
+def train_epoch(model, train_loader, optimizer, criterion, device):
     model.train()
 
     args.tag ='train'
@@ -143,13 +143,12 @@ def train_epoch(model, train_loader, optimizer, criterion, device,scheduler,Labe
         optimizer.step()
         loss_train.append(loss_cross_entropy.item())
     return np.mean(loss_train)
-def train(model, train_loader, test_loader, optimizers, criterion, device, epochs,  print_step,scheduler=None,args=None,metric_dict_all=None):
+def train(model, train_loader, test_loader, optimizers, criterion, device, epochs,  print_step,args=None):
     metric_dict = {}
-    metric_dict_val_loss = {}
     loss_train_best=100
     for epoch in range(epochs):
 
-        loss_train=train_epoch(model, train_loader, optimizers, criterion, device,scheduler)
+        loss_train=train_epoch(model, train_loader, optimizers, criterion, device)
         if loss_train<loss_train_best:
             loss_train_best=loss_train
             if args.save_model:
@@ -158,7 +157,7 @@ def train(model, train_loader, test_loader, optimizers, criterion, device, epoch
             """
             We report the best metrics of each methods in all epochs
             """
-            accuracy, loss = valid_epoch(model, test_loader, criterion, device,args=args,epoch=epoch,metric_dict=metric_dict,metric_dict_val_loss=metric_dict_val_loss,metric_dict_all=metric_dict_all)
+            accuracy, loss = valid_epoch(model, test_loader, criterion, device,args=args,epoch=epoch,metric_dict=metric_dict)
         if args.DEBUG:
             if (epoch + 1) % print_step == 0:
                 print("Epoch %d validation loss is %.4f and validation metrics is %.4f" % (epoch + 1, loss, accuracy))
@@ -339,7 +338,6 @@ def main(args,dataset_n,setting_dict,begin_datasets,tag,seed_):
     GFEF_Model = GFEF_Model.to(device)
 
     optimizer = torch.optim.Adam(GFEF_Model.parameters(), lr=args.lr)
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, 'min', factor=0.5, patience=10, min_lr=0.0001)
     for param in optimizer.param_groups:
         param['params'] = [p.to(device) for p in param['params']]
     criterion = torch.nn.CrossEntropyLoss()
@@ -360,7 +358,7 @@ def main(args,dataset_n,setting_dict,begin_datasets,tag,seed_):
 
     args.DEBUG=True
     
-    train(GFEF_Model, trainloader, testloader, optimizer, criterion, device,scheduler=scheduler, epochs=args.epochs,
+    train(GFEF_Model, trainloader, testloader, optimizer, criterion, device, epochs=args.epochs,
           print_step=args.print_step, args=args)
     
 

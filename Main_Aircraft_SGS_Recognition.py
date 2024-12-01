@@ -60,7 +60,7 @@ def _jensen_shannon_reg(logit1, logit2, T=1.):
     jsd += F.kl_div(logsoftmax, prob2, reduction='batchmean')
     return jsd * 0.5
 
-def valid_epoch(model, valid_loader_all, criterion, device,args=None,epoch=None,metric_dict=None,metric_dict_val_loss=None,metric_dict_all=None):
+def valid_epoch(model, valid_loader_all, criterion, device,args=None,epoch=None,metric_dict_all=None):
     model.eval()
     args.tag = 'test'
     acc_temp_all=[]
@@ -131,8 +131,7 @@ def train_epoch(model, train_loader, optimizer, criterion, device,scheduler,Labe
         loss_train.append(loss_cross_entropy.item())
     return np.mean(loss_train)
 def train(model, train_loader, test_loader, optimizers, criterion, device, epochs,  print_step,scheduler=None,args=None,metric_dict_all=None):
-    metric_dict = {}
-    metric_dict_val_loss = {}
+
     loss_train_best=100
     for epoch in range(epochs):
 
@@ -146,7 +145,7 @@ def train(model, train_loader, test_loader, optimizers, criterion, device, epoch
             """
             We report the best metrics of each methods in all epochs
             """
-            accuracy, loss = valid_epoch(model, test_loader, criterion, device,args=args,epoch=epoch,metric_dict=metric_dict,metric_dict_val_loss=metric_dict_val_loss,metric_dict_all=metric_dict_all)
+            accuracy, loss = valid_epoch(model, test_loader, criterion, device,args=args,epoch=epoch,metric_dict_all=metric_dict_all)
         if args.DEBUG:
             if (epoch + 1) % print_step == 0:
                 print("Epoch %d validation loss is %.4f and validation metrics is %.4f" % (epoch + 1, loss, accuracy))
