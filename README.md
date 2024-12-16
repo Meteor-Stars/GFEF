@@ -18,7 +18,9 @@ Each dataset should be placed in the folder of data/UCR. Then, you can reproduce
 The code details for experiments of Strain Gauge Status Recognition is shown in Main_Aircraft_SGS_Recognition.py. 
 
 # Twelve expert global features
-Experts possess extensive business knowledge and experience. Based on this, they transform strain gauge time series into twelve statistical features (global features) to extract the characteristics of the strain gauge data, such as the degree of bending, thereby helping further represent the strain gauge series and benefiting strain gauge states recognition. The code of constructing the twelve expert global features for strain gauge TS data is shwon in Data_process/Expertise12GlobalFeatures.py.
+Experts possess extensive business knowledge and experience. Based on this, they transform strain gauge time series into twelve statistical features (global features) to extract the characteristics of the strain gauge data, such as the degree of bending, thereby helping further represent the strain gauge series and benefiting strain gauge states recognition. 
+
+The code of constructing the twelve expert global features for strain gauge TS data is shwon in Data_process/Expertise12GlobalFeatures.py.
 
 
 
