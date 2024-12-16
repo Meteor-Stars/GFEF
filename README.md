@@ -16,7 +16,9 @@ the folder of training_log_full_results. Since accuracy and F1 score typically f
 Each dataset should be placed in the folder of data/UCR. Then, you can reproduce the paper results by modifying experiments_setting_dict in Main_UCR_TSC.py script, including traditional local feature based TSC experiments, global featuring enhancing and fusion TSC experiments, and various ablation studies.
 
 The code details for experiments of Strain Gauge Status Recognition is shown in Main_Aircraft_SGS_Recognition.py. 
-The code of constructing twelve expert global features for strain gauge TS data is shwon in Data_process/Expertise12GlobalFeatures.py.
+
+# Twelve expert global features
+Experts possess extensive business knowledge and experience. Based on this, they transform strain gauge time series into twelve statistical features (global features) to extract the characteristics of the strain gauge data, such as the degree of bending, thereby helping further represent the strain gauge series and benefiting strain gauge states recognition. The code of constructing the twelve expert global features for strain gauge TS data is shwon in Data_process/Expertise12GlobalFeatures.py.
 
 
 
