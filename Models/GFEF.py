@@ -190,6 +190,11 @@ class GFEF(nn.Module):
         embed_patch_img = self.embed_img_nodes(encoded_image_profile_feature.unsqueeze(1).unsqueeze(1)).squeeze(1).transpose(1,2)
 
 
+        if self.args.NormalOSCNN:
+
+            return self.classifier_ts(self.flat(embed_patch_ts)),None
+
+
         if self.args.fature_quality:
             ts_mask = self.ts_mask_f(torch.cat([embed_patch_ts, embed_patch_img], dim=1).transpose(1, 2))
             ts_masks = gumbel_softmax(ts_mask, temperature=0.5, hard=True, device=self.args.device)[:, :,1].unsqueeze(1)
