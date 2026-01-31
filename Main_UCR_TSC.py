@@ -419,9 +419,8 @@ if __name__ == "__main__":
 
         tag_all=['ts_img_hyperGraphFusion']
         experiments_setting_dict = {
-                                ###following are ablation studies
                                 'ts_expert':False,'ts_img_expert':False,'img_only': False,
-                                 'expert_only': False, 'ts_only': False, 'ts_img': True,
+                                 'expert_only': False, 'ts_only': True, 'ts_img': False,
                                  'RWHC':True,'Hypergraph_Attention ':True,'Key_Embedding':True,
                                  'Dynamic_Hyperedges':True,'RemoveInteract':False,'Self_Attention':False,
                                  'fature_quality': False, 'data_source_quality': False,

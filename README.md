@@ -3,13 +3,13 @@ This repo provides official code of Global Feature Enhancing and Fusion Framewor
 Gauge Time Series Classification (GFEF, published in WWW 2025 Industry Track). We propose a multi-view global feature enhancement model that leverages hypergraph neural networks to fuse multi-view features, including image data and expert knowledge. This approach significantly enhances time-series representations and improves classification performance. 
 
 ## Overall architecture
-The overall architecture of GFEF is shown in following figure.
+The overall architecture of GFEF is shown in following figure:
 
-<img src="Figure/framework.jpg" alt="替代文本" width="auto" height="290">
+<img src="Figure/framework.jpg" alt="替代文本" width="auto" height="390">
 
 The proposed method is validated on an aircraft wing strain gauge anomaly detection task under static strength experiments in real industrial scenarios, where it demonstrates high accuracy and strong generalization capability across different experimental groups, as shown in the following figure.
 
-<img src="Figure/main_res.png" alt="替代文本" width="auto" height="290">
+<img src="Figure/main_res.png" alt="替代文本" width="auto" height="500">
 
 ## Datasets
 Due to confidentiality reasons, we are currently unable to release the experimental strain gauge data related to national aircrafts.
